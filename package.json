@@ -1,0 +1,14 @@
+{
+  "name": "gloom-tracker",
+  "version": "1.0.0",
+  "description": "A single-page web app for tracking Gloom Pokemon cards.",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve -l ${PORT:-8080}"
+  },
+  "dependencies": {
+    "serve": "^14.2.0"
+  },
+  "author": "Expert Frontend Web Developer",
+  "license": "MIT"
+}

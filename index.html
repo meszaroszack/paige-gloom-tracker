@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paige's Gloom Tracker - created by Zita</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        grass: '#78C850',
+                        poison: '#A040A0',
+                        dark: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Styles for Card Aspects and Transitions */
+        .card-container {
+            aspect-ratio: 63 / 88;
+            perspective: 1000px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .card-inner {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Uncollected State */
+        .card-uncollected .card-inner {
+            filter: grayscale(100%) opacity(60%);
+            transform: scale(0.95);
+            border-color: #334155;
+        }
+
+        .card-uncollected:hover .card-inner {
+            filter: grayscale(80%) opacity(80%);
+            transform: scale(0.98);
+            border-color: #475569;
+        }
+
+        /* Collected State */
+        .card-collected .card-inner {
+            filter: grayscale(0%) opacity(100%);
+            transform: scale(1);
+            border-color: #78C850;
+            box-shadow: 0 10px 25px -5px rgba(120, 200, 80, 0.4), 0 8px 10px -6px rgba(120, 200, 80, 0.1);
+        }
+
+        .card-collected:hover .card-inner {
+            transform: scale(1.02) translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(120, 200, 80, 0.5), 0 8px 10px -6px rgba(120, 200, 80, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen font-sans selection:bg-grass selection:text-slate-900">
+
+    <!-- Sticky Header & Progress -->
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-lg p-4 sm:p-6 transition-all">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <!-- SVG Flower/Gloom stylized icon -->
+                <svg class="w-8 h-8 text-poison" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 2C7.5 2 4 5.5 4 10C4 12.5 5.5 15 8 16V22H16V16C18.5 15 20 12.5 20 10C20 5.5 16.5 2 12 2Z" fill-opacity="0.2"/>
+                    <path d="M12 22V16M8 16C5.5 15 4 12.5 4 10C4 5.5 7.5 2 12 2C16.5 2 20 5.5 20 10C20 12.5 18.5 15 16 16M12 7V11M12 11L10 9M12 11L14 9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="flex flex-col">
+                    <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-grass to-poison bg-clip-text text-transparent leading-tight">
+                        Paige's Gloom Tracker
+                    </h1>
+                    <span class="text-xs text-slate-400 font-medium tracking-wide">created by Zita</span>
+                </div>
+            </div>
+
+            <div class="w-full md:w-1/2 flex flex-col gap-2">
+                <div class="flex justify-between items-center text-sm font-medium">
+                    <span class="text-slate-400">Completion</span>
+                    <span id="progress-text" class="text-grass font-bold">0 / 26</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden border border-slate-700 relative">
+                    <div id="progress-bar" class="bg-gradient-to-r from-poison to-grass h-full transition-all duration-700 ease-out w-0 relative">
+                        <div class="absolute top-0 right-0 bottom-0 left-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4yKSIvPjwvc3ZnPg==')] opacity-30"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="resetCollection()" class="hidden md:block text-xs text-slate-500 hover:text-slate-300 transition-colors underline-offset-4 hover:underline cursor-pointer">
+                Reset Data
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        <div id="card-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
+            <!-- Cards will be injected here by JS -->
+        </div>
+        
+        <div class="mt-12 text-center md:hidden">
+             <button onclick="resetCollection()" class="text-sm text-slate-500 hover:text-slate-300 transition-colors underline-offset-4 hover:underline border border-slate-700 rounded px-4 py-2">
+                Reset Data
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 mt-12 py-8 text-center text-slate-500 text-sm">
+        <p>Paige's Gloom Tracker - created by Zita. Data persistence via LocalStorage.</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // 1. Data Source
+        const cardsData = [
+            { id: 'jungle-37', name: 'Gloom', set: 'Jungle', number: '#37', type: 'grass', img: 'https://images.pokemontcg.io/base2/37.png' },
+            { id: 'tr-36', name: 'Dark Gloom', set: 'Team Rocket', number: '#36', type: 'poison', img: 'https://images.pokemontcg.io/base5/36.png' },
+            { id: 'gh-45', name: 'Erika’s Gloom', set: 'Gym Heroes', number: '#45', type: 'grass', img: 'https://images.pokemontcg.io/gym1/45.png' },
+            { id: 'gh-46', name: 'Erika’s Gloom', set: 'Gym Heroes', number: '#46', type: 'grass', img: 'https://images.pokemontcg.io/gym1/46.png' },
+            { id: 'ng-36', name: 'Gloom', set: 'Neo Genesis', number: '#36', type: 'grass', img: 'https://images.pokemontcg.io/neo1/36.png' },
+            { id: 'exp-78', name: 'Gloom', set: 'Expedition', number: '#78', type: 'grass', img: 'https://images.pokemontcg.io/ecard1/78.png' },
+            { id: 'aq-49', name: 'Gloom', set: 'Aquapolis', number: '#49', type: 'grass', img: 'https://images.pokemontcg.io/ecard2/49.png' },
+            { id: 'hl-35', name: 'Gloom', set: 'Hidden Legends', number: '#35', type: 'grass', img: 'https://images.pokemontcg.io/ex5/35.png' },
+            { id: 'uf-58', name: 'Gloom', set: 'Unseen Forces', number: '#58', type: 'grass', img: 'https://images.pokemontcg.io/ex10/58.png' },
+            { id: 'hp-42', name: 'Gloom', set: 'Holon Phantoms', number: '#42', type: 'grass', img: 'https://images.pokemontcg.io/ex13/42.png' },
+            { id: 'la-96', name: 'Gloom', set: 'Legends Awakened', number: '#96', type: 'grass', img: 'https://images.pokemontcg.io/dp6/96.png' },
+            { id: 'la-97', name: 'Gloom', set: 'Legends Awakened', number: '#97', type: 'grass', img: 'https://images.pokemontcg.io/dp6/97.png' },
+            { id: 'ud-27', name: 'Gloom', set: 'Undaunted', number: '#27', type: 'grass', img: 'https://images.pokemontcg.io/hgss3/27.png' },
+            { id: 'bc-2', name: 'Gloom', set: 'Boundaries Crossed', number: '#2', type: 'grass', img: 'https://images.pokemontcg.io/bw7/2.png' },
+            { id: 'ao-2', name: 'Gloom', set: 'Ancient Origins', number: '#2', type: 'grass', img: 'https://images.pokemontcg.io/xy7/2.png' },
+            { id: 'bs-5', name: 'Gloom', set: 'Burning Shadows', number: '#5', type: 'grass', img: 'https://images.pokemontcg.io/sm3/5.png' },
+            { id: 'ub-7', name: 'Gloom', set: 'Unbroken Bonds', number: '#7', type: 'grass', img: 'https://images.pokemontcg.io/sm10/7.png' },
+            { id: 'ce-3', name: 'Gloom', set: 'Cosmic Eclipse', number: '#3', type: 'grass', img: 'https://images.pokemontcg.io/sm12/3.png' },
+            { id: 'lo-002', name: 'Gloom', set: 'Lost Origin', number: '#002', type: 'grass', img: 'https://images.pokemontcg.io/swsh11/2.png' },
+            { id: 'cz-002', name: 'Gloom', set: 'Crown Zenith', number: '#002', type: 'grass', img: 'https://images.pokemontcg.io/swsh12pt5/2.png' },
+            { id: 'of-002', name: 'Gloom', set: 'Obsidian Flames', number: '#002', type: 'grass', img: 'https://images.pokemontcg.io/sv3/2.png' },
+            { id: 'of-198', name: 'Gloom', set: 'Obsidian Flames', number: '#198 AR', type: 'grass', img: 'https://images.pokemontcg.io/sv3/198.png' },
+            { id: '151-044', name: 'Gloom', set: '151', number: '#044', type: 'grass', img: 'https://images.pokemontcg.io/sv3pt5/44.png' },
+            { id: 'pf-093', name: 'Gloom', set: 'Paldean Fates', number: '#093', type: 'grass', img: 'https://images.pokemontcg.io/sv4pt5/93.png' },
+            { id: 'phf-002', name: 'Gloom', set: 'Phantasmal Flames', number: '#002', type: 'grass', img: 'https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg' },
+            { id: 'ah-002', name: 'Erika’s Gloom', set: 'Ascended Heroes', number: '#002', type: 'grass', img: 'https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg' }
+        ];
+
+        // 2. State Management
+        const STORAGE_KEY = 'gloom_tracker_v1';
+        let collection = new Set();
+
+        // Load from LocalStorage
+        function loadCollection() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    collection = new Set(parsed);
+                } catch (e) {
+                    console.error("Could not parse collection data");
+                    collection = new Set();
+                }
+            }
+        }
+
+        // Save to LocalStorage
+        function saveCollection() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(collection)));
+            updateProgress();
+        }
+
+        // Toggle a single card
+        function toggleCard(id) {
+            const cardEl = document.getElementById(`card-${id}`);
+            if (collection.has(id)) {
+                collection.delete(id);
+                cardEl.classList.remove('card-collected');
+                cardEl.classList.add('card-uncollected');
+            } else {
+                collection.add(id);
+                cardEl.classList.remove('card-uncollected');
+                cardEl.classList.add('card-collected');
+            }
+            saveCollection();
+        }
+
+        // Reset the collection completely
+        function resetCollection() {
+            if(confirm('Are you sure you want to reset your entire Gloom collection? This cannot be undone.')) {
+                collection.clear();
+                saveCollection();
+                renderCards(); // Re-render to reset all visuals
+            }
+        }
+
+        // 3. UI Updates
+        function updateProgress() {
+            const total = cardsData.length;
+            const collected = collection.size;
+            const percentage = (collected / total) * 100;
+            
+            document.getElementById('progress-text').innerText = `${collected} / ${total}`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        // Render the grid initially
+        function renderCards() {
+            const grid = document.getElementById('card-grid');
+            grid.innerHTML = '';
+
+            cardsData.forEach(card => {
+                const isCollected = collection.has(card.id);
+                const statusClass = isCollected ? 'card-collected' : 'card-uncollected';
+                
+                const cardHTML = `
+                    <div class="flex flex-col gap-2.5 cursor-pointer group/wrapper" onclick="toggleCard('${card.id}')">
+                        <div id="card-${card.id}" class="card-container ${statusClass}">
+                            <div class="card-inner w-full h-full bg-slate-800 rounded-xl border-[3px] flex flex-col relative overflow-hidden">
+                                
+                                <!-- Card Image -->
+                                <img src="${card.img}" alt="${card.name} ${card.set}" class="w-full h-full object-cover transition-transform duration-500 group-hover/wrapper:scale-105" onerror="this.onerror=null; this.src='https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg';"/>
+
+                                <!-- Checkmark Indicator (Visible only when collected) -->
+                                <div class="absolute top-2 right-2 bg-grass text-slate-900 rounded-full p-1 opacity-0 scale-50 transition-all duration-300 indicator-check z-20 shadow-lg border-2 border-slate-900">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+
+                            </div>
+                        </div>
+                        
+                        <!-- Brief Name and Description -->
+                        <div class="text-center px-1 transition-opacity duration-300 group-hover/wrapper:opacity-100 opacity-80">
+                            <h3 class="font-bold text-[13px] sm:text-sm text-slate-200 tracking-tight truncate" title="${card.name}">${card.name}</h3>
+                            <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate" title="${card.set} ${card.number}">${card.set} <span class="opacity-60 font-mono ml-0.5">${card.number}</span></p>
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', cardHTML);
+            });
+        }
+
+        /* Additional dynamic style for the checkmark */
+        const style = document.createElement('style');
+        style.innerHTML = `
+            .card-collected .indicator-check {
+                opacity: 1;
+                transform: scale(1);
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 4. Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCollection();
+            renderCards();
+            updateProgress();
+        });
+
+    </script>
+</body>
+</html>
